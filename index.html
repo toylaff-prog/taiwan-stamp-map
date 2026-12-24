@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>台灣無障礙集章地圖</title>
+<meta name="claude:search" content="可愛風的台灣無障礙集章地圖原型。台中有 6 條半日遊，台北 5 條，宜蘭、南投、台南各 1 條；南投國姓的長流社區另有一本 7 站集章冊和自己的社區地圖。每站列出廁所、車位、輪椅和要先問的事。掃 QR code、選照片或輸入蓋章碼來蓋章，叫醒石虎、台灣藍鵲、小龜等動物。粉色圓點底、手繪貼紙風。也可稱為集章護照、社區集章、打卡地圖。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffe7ee,#2a1d42);--dot:light-dark(#ffd3df,#35264f);--card:light-dark(#ffffff,#3a2b57);--ink:light-dark(#4a2a1e,#fff1df);--mut:light-dark(#7a5143,#d9c6dc);--o:light-dark(#4a2a1e,#150c26);--line:light-dark(#f3d3dc,#55447a);
+--sea:light-dark(#79d3f3,#234a8c);--sea2:light-dark(#a9e5fa,#2f5da6);--land:light-dark(#bdebb0,#4f8f7a);--btn:#d6335f;--btn2:#9c1f42;--sun:light-dark(#ffdd66,#7a4d1c);
+--ok:light-dark(#0a6a8f,#9fe0ff);--q:light-dark(#a33d00,#ffc98a);--link:light-dark(#0a6a8f,#9fe0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}html.big{font-size:20px}
+body{margin:0;min-height:100%;background:radial-gradient(var(--dot) 3.5px,transparent 4px) 0 0/30px 30px,var(--bg);color:var(--ink);font:500 1rem/1.65 "Chiron GoRound TC","Huninn","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}ul,ol{list-style:none}
+h1,h2,h3,b,strong{font-weight:900}h1,h2,h3{line-height:1.2;text-wrap:balance}
+h2{font-size:clamp(1.6rem,1.25rem + 1.6vw,2.3rem);word-break:keep-all;overflow-wrap:anywhere}h3{font-size:1.35rem}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+a{color:var(--link);text-underline-offset:3px}svg{display:block}
+:focus-visible{outline:4px solid var(--ok);outline-offset:3px;border-radius:14px}
+[tabindex="-1"]:focus{outline:0}
+.app{display:grid;grid-template-columns:minmax(0,1fr)}
+.sea{background:var(--sea);padding:16px 16px 10px;position:relative;display:flex;flex-direction:column;overflow:hidden;border-bottom:4px solid var(--o)}
+.sea h1{font-size:clamp(1.75rem,1.25rem + 2.2vw,2.7rem);word-break:keep-all}
+.sea .top{position:relative;z-index:1;display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.sea .count{font-size:1.05rem;margin-top:2px}.sea .count b{font-size:1.5rem;line-height:1}
+.size{flex:none;min-height:46px;padding:0 16px;border:3px solid var(--o);background:var(--card);border-radius:23px;font-weight:900}
+.size[aria-pressed=true]{background:var(--sun)}
+.map{flex:1;width:100%;max-height:68vh}
+.map text{font-family:inherit;font-weight:900;text-anchor:middle;pointer-events:none}
+.cty{stroke:var(--o);stroke-width:1.8;stroke-linejoin:round;fill:var(--land)}
+.cty.open{cursor:pointer;stroke-width:3}
+.spot{cursor:pointer}.spot:focus-visible,a.pin:focus-visible{outline:0}.spot:focus-visible .hit,a.pin:focus-visible .hit{stroke:var(--btn);stroke-width:6}a.pin:focus-visible .cty{stroke:var(--btn);stroke-width:7}
+.bob{animation:bob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.bob.b2{animation-delay:-.8s}.bob.b3{animation-delay:-1.500s}.bob.b4{animation-delay:-2.100s}
+@keyframes bob{0%,100%{transform:scale(1,1)}50%{transform:scale(1.045,.95)}}
+.route .map{max-height:none;height:210px;flex:none;overflow:visible}.route.sea h1{font-size:1.25rem}.route.sea .count{display:none}
+.route .top{align-items:center;background:var(--sea);margin:-16px -28px 0;padding:10px 28px}
+.place.sea h1{font-size:1.65rem}.place.sea .count{display:block}@media(max-width:899px){.place.sea .map{height:auto;aspect-ratio:416/470}}
+.main{padding:22px 16px 124px;max-width:860px}
+nav{position:fixed;inset:auto 0 0 0;z-index:5;display:flex;gap:6px;align-items:center;padding:8px 10px 12px;background:var(--card);border-top:4px solid var(--o)}
+nav a{flex:1;min-height:52px;display:grid;place-items:center;border-radius:18px;color:var(--ink);text-decoration:none;font-weight:900;white-space:nowrap}
+nav a[aria-current]{background:var(--sun)}
+.go,.alt{min-height:54px;padding:0 22px;border:3px solid var(--o);border-radius:20px;font-weight:900;font-size:1.05rem;white-space:nowrap;transition:transform .08s,box-shadow .08s}
+.go{background:var(--btn);color:#fff;box-shadow:0 5px 0 var(--btn2)}.alt{background:var(--card);box-shadow:0 5px 0 var(--o);min-height:50px}
+.go:active,.alt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--o)}
+nav .go{flex:1.5;padding:0 8px}
+.quiet{min-height:44px;padding:0 4px;border:0;background:none;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
+.lead{font-size:1.08rem;margin-top:8px;max-width:36em}.mut{color:var(--mut)}.small{font-size:.9rem}
+section{margin-top:34px}
+.card{background:var(--card);border:3px solid var(--o);border-radius:26px;box-shadow:0 6px 0 var(--o)}
+.big1{background:var(--sun);border:4px solid var(--o);border-radius:32px;padding:18px 16px 24px;margin-top:24px}.big1.taipei{background:light-dark(#bfe6fb,#2a4678)}.big1.changliu{background:light-dark(#c4f3e3,#1e514c)}.big1.changliu .cards{grid-template-columns:minmax(0,1fr)}
+.who{display:flex;gap:14px;align-items:center}.who svg{width:92px;height:96px;flex:none}
+.cards{display:grid;gap:16px;margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.rc{display:grid;grid-template-columns:86px minmax(0,1fr);gap:4px 12px;padding:14px;color:var(--ink);text-decoration:none;align-content:start}
+.rc:hover{transform:translateY(-3px) rotate(-.6deg)}
+.rc .pic{grid-row:1/4;width:86px}.rc strong{font-size:1.15rem;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.dots{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.dot{width:34px;height:34px;border:3px dashed var(--mut);border-radius:50%;opacity:.7}.dot.on{border:0;opacity:1;width:40px;height:40px;margin:-3px}
+.ghost{filter:grayscale(1);opacity:.38}
+.soon{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.soon li{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:2px 12px;color:var(--mut)}
+.how{display:grid;gap:12px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}.how b{display:block;font-size:1.15rem}.how p{padding:14px 16px}
+.warn{background:light-dark(#fff3c4,#4a3520);border:3px dashed var(--o);padding:14px 16px;border-radius:22px;margin-top:22px}
+.plan{display:grid;gap:12px;margin-top:18px}.plan div{padding:10px 16px;border-radius:20px;border:3px solid var(--o);background:var(--card)}
+.plan div:nth-child(2){background:light-dark(#ffd9d9,#5a2b45)}.plan div:nth-child(3){background:light-dark(#d9f7d0,#2c5250)}.plan div:nth-child(4){background:light-dark(#d5f1fc,#2a4678)}
+.plan dt,.facts dt{font-weight:900}
+.stops{margin-top:30px;display:grid;gap:44px}
+.stops>li{position:relative;padding:16px 16px 20px}
+.stops>li:not(:last-child)::after{content:"";position:absolute;left:52px;top:calc(100% + 11px);height:30px;border-left:8px dotted var(--btn)}
+.sh{display:flex;gap:14px;align-items:center}.sh .pic{width:104px;flex:none}.sh h3{font-size:1.5rem}
+.facts{margin-top:12px}.facts div{display:grid;grid-template-columns:7.4em minmax(0,1fr);gap:0 12px;padding:9px 0;border-top:2px dashed var(--line)}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:.86rem;font-weight:900;color:var(--ok);white-space:nowrap}.tag svg{width:17px;height:17px;flex:none}.tag:not(.s1){color:var(--q)}
+.facts dd span.v{display:block}
+.ask{margin-top:12px;padding-top:12px;border-top:2px dashed var(--line)}.ask label{display:flex;gap:10px;align-items:center;min-height:46px}
+.ask input{width:26px;height:26px;flex:none;accent-color:var(--btn);margin:0}
+.act{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;margin-top:14px}.act .go{flex:1 1 200px}
+.inked{display:flex;gap:14px;align-items:center;margin-top:14px;padding:12px;border-radius:20px;background:var(--bg)}.inked svg{width:128px;flex:none;transform:rotate(-7deg)}
+.more{display:grid;gap:12px;margin-top:12px}.more p{padding:12px 16px}.more b{display:block;font-size:1.15rem}.coll{padding:16px;margin-top:20px}.coll .slot{color:var(--ink)}
+.src{margin-top:8px;display:grid;gap:2px}.src a{display:inline-block;padding:6px 0}
+.book{display:grid;gap:22px;margin-top:22px}.book>div{padding:16px}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px;align-items:start}
+.slot{text-align:center;font-size:.92rem;line-height:1.35;color:var(--ink);text-decoration:none}
+.slot .ink{margin-bottom:6px;transform:rotate(var(--r,-6deg))}.slot svg{width:100%}
+.bar{height:24px;background:var(--card);border:3px solid var(--o);border-radius:14px;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:repeating-linear-gradient(-45deg,#ff7f9c 0 10px,#ff9db4 10px 20px)}
+.zoo{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px 8px;margin-top:16px;text-align:center;font-size:.92rem;line-height:1.35}.zoo svg{width:min(100%,104px);margin:auto}
+.signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:18px;margin-top:14px}
+.sign{background:#fff;color:#4a2a1e;border:3px solid #4a2a1e;border-radius:24px;overflow:hidden;text-align:center;padding-bottom:16px}
+.sign header{padding:10px 8px;font-weight:900;line-height:1.3;border-bottom:3px solid #4a2a1e;display:grid;justify-items:center}.sign header svg{width:74px}.sign header span{display:block;font-size:.85rem;font-weight:500}
+.sign>svg{width:80%;margin:4px auto 0}.sign>b{font-size:1.4rem;letter-spacing:.04em}
+.sign .alt{color:#4a2a1e;background:#fff;border-color:#4a2a1e;box-shadow:0 5px 0 #4a2a1e;margin-top:8px}
+dialog{border:4px solid var(--o);padding:0;width:min(520px,calc(100vw - 20px));max-width:none;max-height:94vh;margin:auto;border-radius:32px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgb(60 20 50/.6)}
+.dlg{padding:20px 18px 26px;display:grid;gap:16px}.dlg .sh{justify-content:space-between}
+.view{position:relative;background:#2a1d42;border:3px solid var(--o);border-radius:22px;overflow:hidden;aspect-ratio:4/3}
+.view video{width:100%;height:100%;object-fit:cover;display:block}.view::after{content:"";position:absolute;inset:12% 22%;border:5px dashed #fff;border-radius:22px}
+.row{display:flex;gap:10px}.row input{flex:1;min-height:54px;padding:0 14px;border:3px solid var(--o);border-radius:18px;background:var(--bg);font-size:1.15rem;font-weight:900;text-transform:uppercase}
+.row input::placeholder{color:var(--mut);font-weight:500;opacity:1}
+.file{position:relative;display:grid;place-items:center;min-height:54px}.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.file:focus-within{outline:4px solid var(--ok);outline-offset:3px}
+.msg{font-weight:900;color:var(--q)}.msg:empty{display:none}
+.got{text-align:center;justify-items:center;position:relative;overflow:hidden}
+.pair{display:flex;align-items:flex-end;justify-content:center;gap:4px;width:100%}.pair .st{width:min(230px,54vw)}.pair .an{width:min(130px,30vw)}
+.pair .st svg{width:100%;transform:rotate(-6deg);animation:thump .42s cubic-bezier(.2,1.500,.4,1) both}.pair .an svg{width:100%;animation:hop .5s .35s ease-out 2}
+@keyframes thump{from{transform:scale(2) rotate(12deg);opacity:0}to{transform:rotate(-6deg)}}@keyframes hop{50%{transform:translateY(-16px)}}
+.fx i{position:absolute;left:50%;top:44%;width:16px;height:16px;border-radius:50% 50% 50% 0;background:var(--c);animation:fly .9s .25s ease-out both}
+@keyframes fly{from{transform:translate(0,0) scale(.2);opacity:1}to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fx{display:none}.rc:hover{transform:none}}
+@media(min-width:600px){.plan{grid-template-columns:1fr 1fr}.main{padding-inline:28px}.sea{padding-inline:28px}.big1{padding-inline:22px}}
+@media(max-width:599px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div{grid-template-columns:6.4em minmax(0,1fr)}.route .top{margin-inline:-16px;padding-inline:16px}}
+@media(min-width:900px){html{scroll-padding-top:112px}
+.app{grid-template-columns:minmax(0,42fr) minmax(0,58fr)}
+.sea,.route.sea{position:sticky;top:0;height:100vh;padding:24px 28px 12px;border-bottom:0;border-right:4px solid var(--o)}
+.map,.route .map{max-height:none;height:auto;flex:1;min-height:0}
+.sea h1,.route.sea h1{font-size:2.5rem}.route .top{align-items:flex-start;margin:-24px -28px 0;padding:24px 28px 12px}.route.sea .count{display:block}
+.main{padding:0 40px 60px}
+nav{position:sticky;inset:0 auto auto 0;border:4px solid var(--o);border-top:0;border-radius:0 0 26px 26px;padding:12px 12px 14px;margin-bottom:22px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="sea" id="sea">
+  <div class="top"><div><h1>台灣無障礙集章地圖</h1><p class="count" id="count"></p></div>
+  <button class="size" id="size" aria-pressed="false">大字</button></div>
+  <svg class="map" id="map" viewBox="0 0 500 700" role="group" aria-label="台灣縣市地圖。有小動物的縣市有路線，旁邊的清單也能進入。"></svg>
+</header>
+<div class="main">
+  <nav aria-label="主選單"><a href="#map" id="n-map">地圖</a><a href="#passport" id="n-passport">護照</a><button class="go" id="scan">掃描蓋章</button><a href="#signs" id="n-signs">立牌</a></nav>
+  <main id="view"></main>
+</div>
+</div>
+<dialog id="dlg" aria-labelledby="dt"><div id="dbody"></div></dialog>
+
+<script src="map.js"></script>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="qrcode.js"></script>
+<script src="jsqr.js" defer></script>
+<script>
+{
+const PAGE_URL='https://claude.ai/artifact/6oSDQSdyeqLiPx7CHvpTj4';// QR code 內的網址；換網址時改這裡
+const C=window.TW_COUNTIES,R=window.TW_ROUTES,M=window.TW_MAP,$=i=>document.getElementById(i);
+for(const c of C)c.routes=R.filter(r=>r.c===c.key);for(const r of R)r.C=C.find(c=>c.key===r.c);
+const Q=C.filter(c=>!c.place),name=r=>r.C.place?r.C.short:`${r.C.short}・${r.tag}路線`;
+const S=R.flatMap(r=>r.stops.map((s,i)=>({...s,r,i}))),byId=Object.fromEntries(S.map(s=>[s.id,s]));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+/* ---------- 貼紙 ---------- */
+const O='#4a2a1e',ART=window.TW_ART,INK=`stroke="${O}" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"`;
+const scal=(k,a,b)=>Array.from({length:k*4+1},(_,i)=>{const t=i*Math.PI/(k*2),q=a+(b-a)*(.5+.5*Math.cos(t*k));return(i?'L':'M')+(50+q*Math.cos(t)).toFixed(1)+' '+(50+q*Math.sin(t)).toFixed(1)}).join('')+'z';
+const EDGE=scal(16,45,49.2),SUN=scal(20,43,49.4);
+const pic=(s,cls='pic')=>`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${s.r.C.color}" stroke="${O}" stroke-width="3"/><circle cx="50" cy="50" r="41" fill="#fff" opacity=".55"/><g ${INK} transform="translate(9 16) scale(.82)">${ART[s.art]}</g></svg>`;
+const animal=(c,on,top)=>`<svg viewBox="-4 -14 108 114" aria-hidden="true">${window.TW_ANIMAL(c.animal,on,top)}</svg>`;
+const day=t=>{const d=new Date(t);return isNaN(d)?'':[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('.')};
+const fit=n=>n.length>8?6.2:n.length>6?7.4:n.length>5?9:10.4;
+const stamp=(s,at)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${EDGE}" fill="#fff" stroke="${O}" stroke-width="2.200"/><circle cx="50" cy="50" r="40.500" fill="${s.r.C.color}" stroke="${O}" stroke-width="1.600"/><g ${INK} transform="translate(12 10) scale(.76)">${ART[s.art]}</g><path d="M8 63.500q42 7 84 0v13.500q-42 7-84 0z" fill="#fff" stroke="${O}" stroke-width="2.200" stroke-linejoin="round"/><text x="50" y="76.300" font-size="${fit(s.name)}" font-weight="900" text-anchor="middle" fill="${O}">${esc(s.name)}</text>${at?`<text x="50" y="87.800" font-size="6.200" font-weight="900" text-anchor="middle" fill="${O}">${day(at)}</text>`:''}</svg>`;
+const medal=r=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${SUN}" fill="#ffd54a" stroke="${O}" stroke-width="2.400" stroke-linejoin="round"/><circle cx="50" cy="50" r="38" fill="#fff3c4" stroke="${O}" stroke-width="1.600"/><g transform="translate(25 20) scale(.5)">${window.TW_ANIMAL(r.C.animal,1,1)}</g><path d="M14 69q36 7 72 0v14q-36 7-72 0z" fill="#ff7f9c" stroke="${O}" stroke-width="2.200" stroke-linejoin="round"/><text x="50" y="82" font-size="10" font-weight="900" text-anchor="middle" fill="${O}">${r.tag}金章</text></svg>`;
+const ICON=['<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 6.200q.2-2 2.100-2t2 1.700q0 1.200-2 2.400v.9M8 11v1.500" fill="none" stroke="currentColor" stroke-width="1.700"/></svg>','<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="m4.500 8.200 2.500 2.500 4.600-5" fill="none" stroke="var(--card)" stroke-width="2"/></svg>','<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1 15.500 15H.5z" fill="currentColor"/><path d="M8 6v4.500M8 12v1.500" stroke="var(--card)" stroke-width="1.700"/></svg>'];
+ICON.push(ICON[0]);
+const TAG=['待確認','官方有寫','官方說法不一','其他網頁寫的'];
+
+/* ---------- 進度：先存這台裝置，連上帳號後搬過去 ---------- */
+const PK='tw-stamps-pending-v1';
+let mode='loading',col=null,remote={},pend={},flushing=false;
+for(const[k,v]of Object.entries(ls.get(PK,{})||{}))if(byId[k]&&typeof v==='string')pend[k]=v;
+const got=()=>({...pend,...remote});
+const has=id=>!!got()[id];
+const n=r=>r.stops.filter(s=>has(s.id)).length,full=r=>n(r)===r.stops.length;
+const cn=c=>c.routes.reduce((t,r)=>t+n(r),0),ct=c=>c.routes.reduce((t,r)=>t+r.stops.length,0),cg=c=>c.routes.filter(full).length;
+const savePend=()=>ls.set(PK,pend);
+async function flush(){
+  if(!col||flushing)return;flushing=true;
+  for(const id of Object.keys(pend)){const at=pend[id];
+    try{if(!remote[id])await col.doc(id).set({at});if(pend[id]===at){remote[id]=remote[id]||at;delete pend[id];savePend()}}catch(e){mode='partial';break}}
+  flushing=false;render(false)}
+function add(id){if(has(id))return false;pend[id]=new Date().toISOString();savePend();render(false);flush();return true}
+async function drop(id){delete pend[id];savePend();const old=remote[id];delete remote[id];render(false);
+  if(old&&col)try{await col.doc(id).delete()}catch{remote[id]=old;render(false);say('這個章沒有刪成功，請再試一次。')}}
+const say=t=>{const m=$('toast');if(m)m.textContent=t};
+async function connect(){
+  const c=window.claude;if(!c?.use){mode='local';render(false);return}
+  const t=setTimeout(()=>{if(mode==='loading'){mode='local';render(false)}},10000);
+  try{const[db,user]=await Promise.all([c.use('db'),c.use('user')]);const id=db&&user&&await user.id();
+    if(!id){clearTimeout(t);mode='local';render(false);return}
+    const cl=db.collection('data/users/'+id);
+    cl.onSnapshot(q=>{const o={};for(const d of q.docs){const v=d.data();if(byId[d.id]&&v&&typeof v.at==='string')o[d.id]=v.at}
+      remote=o;if(!q.metadata.fromCache){clearTimeout(t);col=cl;if(mode!=='partial')mode='account';if(Object.keys(pend).length)flush()}
+      render(false)},()=>{clearTimeout(t);col=null;mode='local';render(false)})
+  }catch{clearTimeout(t);mode='local';render(false)}}
+const MODE={loading:'正在讀取你的進度…',local:'進度目前只存在這個瀏覽器。換手機或清除資料就會不見。',account:'進度存在你的 Claude 帳號，換裝置登入也看得到。別人看不到你的章。',partial:'有些章還沒存到帳號，先留在這台裝置。重新開啟頁面會再試一次。'};
+
+/* ---------- 地圖 ---------- */
+const POS={changliu:[158,222,64],taichung:[326,210,84],taipei:[316,64,64],yilan:[417,150,66],nantou:[303,318,74],tainan:[186,428,74]};
+const waves=[[150,60],[430,520],[70,470],[455,330],[150,300],[330,672]];
+const cloud=(x,y,k)=>`<path transform="translate(${x} ${y}) scale(${k})" fill="#fff" fill-opacity=".85" d="M10 30q-12 0-10-11 2-8 11-7Q14 0 26 1t14 11q14-3 15 9 0 9-11 9z"/>`;
+const area=c=>{const[x,y,w]=POS[c.key],[a,b,e,f]=M[c.county].b;return[Math.min(a,x-w*.56),Math.min(b,y-w*.6),Math.max(e,x+w*.62),Math.max(f,y+w*.3+22)]};
+const link=c=>c.routes.length>1?c.key:c.routes[0].key;
+// 長流社區的地圖：每站的貼紙位置（示意，不照實際距離）
+const SPOT={cl1:[94,386],cl2:[266,390],cl3:[86,276],cl4:[196,144],cl5:[340,296],cl6:[318,130],cl7:[236,276]};
+const at=(svg,x,y,w)=>svg.replace('<svg',`<svg x="${x}" y="${y}" width="${w}" height="${w}"`);
+const bush=(x,y,k,f)=>`<g transform="translate(${x} ${y}) scale(${k})" stroke="${O}" stroke-width="3" stroke-linejoin="round"><path fill="#b27a50" d="M-3 0h6v12h-6z"/><path fill="${f}" d="M0-22q11-2 12 8 9 2 6 10-3 7-12 6H-6q-9 1-12-6-3-8 6-10 1-10 12-8z"/></g>`;
+function drawPlace(r){const m=$('map'),c=r.C,on=cn(c)>0;m.setAttribute('viewBox','2 8 416 470');m.setAttribute('aria-label',c.short+'的地圖。按站名會跳到那一站。');
+  const land='M20 90C16 40 50 26 100 28 140 14 180 18 212 26 250 12 300 16 330 28 380 26 406 50 400 96 410 150 396 190 402 240 408 300 394 340 402 386 404 444 370 464 320 460 280 470 240 468 210 460 170 470 130 468 96 460 44 464 16 440 20 386 28 340 12 300 18 240 24 190 10 140 20 90z';
+  m.innerHTML=`<clipPath id="lc"><path d="${land}"/></clipPath><path fill="var(--o)" d="${land}" transform="translate(0 9)"/><path fill="var(--land)" d="${land}"/><g clip-path="url(#lc)">
+  <g stroke="${O}" stroke-width="4" stroke-linejoin="round"><path fill="#6cc27a" d="M196 168Q236 40 292 44t104 128q-100 22-200-4z"/><path fill="#8fdc8f" d="M20 178Q34 60 104 62t116 112q-100 24-200 4z"/></g>
+  <g fill="none" stroke-linecap="round"><path d="M430 176C350 206 396 262 350 312S330 400 396 486" stroke="${O}" stroke-width="44"/><path d="M430 176C350 206 396 262 350 312S330 400 396 486" stroke="#8fdcff" stroke-width="35"/><path d="M382 214q5-6 10 0t10 0M342 352q5-6 10 0t10 0M352 418q5-6 10 0t10 0" stroke="#fff" stroke-width="4"/>
+  <path d="M190 490C196 400 158 352 164 300S178 226 146 192" stroke="${O}" stroke-width="27"/><path d="M190 490C196 400 158 352 164 300S178 226 146 192" stroke="#fff1cf" stroke-width="19"/><path d="M190 490C196 400 158 352 164 300S178 226 148 196" stroke="#e5a052" stroke-width="3" stroke-dasharray="9 10"/></g></g><path fill="none" stroke="var(--o)" stroke-width="5" d="${land}"/>
+  ${bush(34,218,.9,'#6cc27a')}${bush(290,226,.7,'#86d982')}${bush(392,300,.7,'#86d982')}${bush(30,330,.8,'#86d982')}
+  <g pointer-events="none"><g transform="translate(34 66) scale(.88)"><g class="bob">${window.TW_ANIMAL(c.animal,on,cg(c)>0)}</g></g>${on?'':`<text x="130" y="66" font-size="19" fill="${O}" stroke="#fff" stroke-width="4" paint-order="stroke">Zzz</text>`}<text x="178" y="352" font-size="16" fill="${O}" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">大長路</text><text x="366" y="396" font-size="16" fill="${O}" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">水長流溪</text></g>
+  ${r.stops.map((s,i)=>{const[x,y]=SPOT[s.id],h=has(s.id),l=s.name.length*17+22;return`<g class="spot" role="button" tabindex="0" id="m-${s.id}" data-go="${s.id}" aria-label="第 ${i+1} 站 ${s.name}，${h?'蓋好了':'還沒蓋'}"><rect class="hit" x="${x-l/2-4}" y="${y-44}" width="${l+8}" height="104" rx="22" fill="transparent"/>${h?at(stamp(byId[s.id]),x-43,y-46,86):at(pic(byId[s.id]),x-37,y-40,74)}<rect x="${x-l/2}" y="${y+31}" width="${l}" height="27" rx="13.500" fill="#fff" stroke="${O}" stroke-width="2.600"/><text x="${x}" y="${y+50.500}" font-size="17" fill="${O}">${s.name}</text><circle cx="${x-34}" cy="${y-28}" r="13" fill="${h?'#0a6a8f':'#d6335f'}" stroke="${O}" stroke-width="2.600"/>${h?`<path d="m${x-40} ${y-28} 4.500 4.500 7.500-8.500" fill="none" stroke="#fff" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/>`:`<text x="${x-34}" y="${y-22}" font-size="16" fill="#fff">${i+1}</text>`}</g>`}).join('')}`}
+function drawMap(z){
+  $('map').setAttribute('aria-label','台灣縣市地圖。有小動物的縣市有路線，旁邊的清單也能進入。');
+  const isle=['連江縣','金門縣','澎湖縣'],mine=k=>Q.some(c=>c.county===k),ks=Object.entries(M).filter(([k])=>!z||!isle.includes(k)).sort((a,b)=>mine(a[0])-mine(b[0]));
+  const paths=ks.map(([k,v])=>{const c=Q.find(x=>x.county===k);
+    if(!c)return`<path class="cty" d="${v.d}"><title>${k}：路線籌備中</title></path>`;
+    return`<a class="pin" href="#${link(c)}" aria-label="${k}，${c.routes.length} 條路線，已蓋 ${cn(c)} 個章，共 ${ct(c)} 個"><path class="cty open" style="fill:${c.color}" d="${v.d}"/>${c.key==='taipei'?`<rect x="${POS.taipei[0]-38}" y="${POS.taipei[1]-40}" width="80" height="84" fill="transparent" style="cursor:pointer"/>`:''}</a>`}).join('');
+  const zoo=(z?Q:C).map((c,i)=>{const[x,y,w]=POS[c.key],k=w/100,on=cn(c)>0,t=`${c.pin||c.short} ${cn(c)}/${ct(c)}`,l=t.length*8.600+12;
+    return`<g pointer-events="none"><g transform="translate(${x-w/2} ${y-w*.62}) scale(${k})"><g class="bob b${i+1}">${window.TW_ANIMAL(c.animal,on,cg(c)>0)}</g></g>${on?'':`<text x="${x+w*.46}" y="${y-w*.52}" font-size="16" fill="${O}" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Zzz</text>`}<rect x="${x-l/2}" y="${y+w*.3}" width="${l}" height="22" rx="11" fill="#fff" stroke="${O}" stroke-width="2.400"/><text x="${x}" y="${y+w*.3+16.500}" font-size="14.500" fill="${O}">${t}</text></g>`}).join('');
+  const box=(x,y,w,h,t)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="#fff" fill-opacity=".3" stroke="#fff" stroke-width="3" stroke-dasharray="7 6"/><text x="${x+w/2}" y="${y+h+17}" font-size="13.500" fill="var(--ink)">${t}</text>`;
+  const m=$('map');
+  m.setAttribute('viewBox',z?(([a,b,c,d])=>{const p=26;return[a-p,b-p-10,c-a+2*p,d-b+2*p+14].join(' ')})(area(z)):'10 2 484 686');
+  m.innerHTML=`<g fill="none" stroke="var(--sea2)" stroke-width="4" stroke-linecap="round">${waves.map(([x,y])=>`<path d="M${x-22} ${y}q5.500-7 11 0t11 0 11 0 11 0"/>`).join('')}</g>
+  ${z?'':cloud(150,96,1)+cloud(425,250,.9)+cloud(118,318,.8)}
+  <g transform="translate(0 8)" fill="var(--o)" stroke="var(--o)" stroke-width="5" stroke-linejoin="round" opacity=".9">${ks.filter(([k])=>!isle.includes(k)).map(([,v])=>`<path d="${v.d}"/>`).join('')}</g><g stroke="var(--o)" stroke-width="6" stroke-linejoin="round" fill="none">${ks.filter(([k])=>!isle.includes(k)).map(([,v])=>`<path d="${v.d}"/>`).join('')}</g>${paths}
+  ${z?'':box(24,46,90,84,'馬祖')+box(22,176,92,84,'金門')+box(26,310,84,106,'澎湖')+`<g pointer-events="none"><g transform="translate(8 484)">${window.TW_BEAR}</g></g>
+  <g transform="translate(386 556)" stroke="${O}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"><path fill="#6fa8e8" d="M8 44q0-30 36-30 28 0 34 20 8-2 10-14 10 4 8 18-3 18-22 22-14 8-34 6Q8 64 8 44z"/><path fill="#fff" d="M9 50q30 12 60 8-14 9-29 8Q12 64 9 50z"/><circle cx="26" cy="38" r="3" fill="${O}" stroke="none"/><ellipse cx="34" cy="45" rx="4" ry="2.600" fill="#ff8fa6" stroke="none"/><path d="M40 10q-2-10-10-8M42 10q2-10 10-8" fill="none" stroke="#fff"/></g>`}
+  <path d="M${POS.taipei[0]+34} ${POS.taipei[1]+6}L388 74" stroke="var(--o)" stroke-width="3.400" stroke-dasharray=".1 7" stroke-linecap="round" pointer-events="none"/>${z?'':C.filter(c=>c.place).map(c=>{const[x,y,w]=POS[c.key];return`<g pointer-events="none"><path d="M${x+w*.55} ${y+4}L268 257" stroke="var(--o)" stroke-width="3.400" stroke-dasharray=".1 7" stroke-linecap="round"/><circle cx="274" cy="259" r="7" fill="#d6335f" stroke="${O}" stroke-width="2.600"/></g><a class="pin" href="#${link(c)}" aria-label="${c.short}集章，已蓋 ${cn(c)} 個章，共 ${ct(c)} 個"><rect class="hit" x="${x-w*.62}" y="${y-w*.75}" width="${w*1.240}" height="${w*1.450}" rx="16" fill="transparent" style="cursor:pointer"/></a>`}).join('')}${zoo}`}
+
+/* ---------- 各頁 ---------- */
+const dots=r=>`<span class="dots" role="img" aria-label="已蓋 ${n(r)} 個章，共 ${r.stops.length} 個">${r.stops.map(s=>`<span class="dot${has(s.id)?' on':''}">${has(s.id)?stamp(byId[s.id]):''}</span>`).join('')}</span>`;
+const card=r=>`<a class="card rc" href="#${r.key}" id="r-${r.key}">${pic({...r.stops[0],r})}<strong>${r.title}</strong><span class="mut small">${r.hours}（估計）<br>${r.closed}</span>${dots(r)}</a>`;
+const mood=c=>cg(c)?`${c.who}戴上皇冠了！`:cn(c)?`${c.who}醒了，正在等你。`:`${c.who}還在睡。蓋第一個章叫醒牠！`;
+const slots=(r,p)=>{const g=got();return`<div class="slots">${r.stops.map((s,i)=>`<a class="slot" href="#${r.key}" id="${p}-${s.id}"${p==='k'?` data-go="${s.id}"`:''}><div class="ink${g[s.id]?'':' ghost'}" style="--r:${[-7,5,-4][i%3]}deg">${stamp(byId[s.id],g[s.id])}</div>${s.name}<br><span class="mut">${g[s.id]?'蓋好了':'還沒蓋'}</span></a>`).join('')}
+<div class="slot"><div class="ink${full(r)?'':' ghost'}" style="--r:0deg">${medal(r)}</div>${r.tag}金章<br><span class="mut">${full(r)?'拿到了':`還差 ${r.stops.length-n(r)} 個`}</span></div></div>`};
+const V={
+map(){const many=Q.filter(c=>c.routes.length>1),one=Q.filter(c=>c.routes.length<2),rest=Object.keys(M).filter(k=>!C.some(c=>c.county===k));
+return`<h2 tabindex="-1" id="vt">今天想去哪裡玩？</h2>
+<p class="lead">每個縣市住著一隻愛睡覺的小動物。到現場蓋第一個章，牠就會醒來；集滿一條路線，牠就戴上皇冠。</p>
+${C.filter(c=>c.place).map(c=>`<section class="big1 ${c.key}" id="c-${c.key}"><div class="who">${animal(c,cn(c)>0,cg(c)>0)}<div><h3>${c.short}集章</h3><p>${c.county}${c.place}，共 ${ct(c)} 站。${mood(c)}</p></div></div><div class="cards">${c.routes.map(card).join('')}</div></section>`).join('')}
+${many.map(c=>`<section class="big1 ${c.key}" id="c-${c.key}"><div class="who">${animal(c,cn(c)>0,cg(c)>0)}<div><h3>${c.short}有 ${c.routes.length} 條路線</h3><p>${mood(c)}</p></div></div><div class="cards">${c.routes.map(card).join('')}</div></section>`).join('')}
+<section><h3>其他縣市</h3><div class="cards">${one.map(c=>`<div><div class="who" style="margin-bottom:8px">${animal(c,cn(c)>0,cg(c)>0).replace('<svg','<svg style="width:62px;height:66px"')}<p><b>${c.short}</b><br><span class="small">${mood(c)}</span></p></div>${c.routes.map(card).join('')}</div>`).join('')}</div></section>
+<p class="warn"><b>這是原型，路線還沒有現場查核。</b>設施資料大多整理自搜尋摘要，有些頁面彼此不一致。真的要出門前，請先打電話確認。</p>
+<section><h3>怎麼蓋章</h3><div class="how"><p class="card"><b>掃立牌</b>用相機對準現場的 QR code。</p><p class="card"><b>選照片</b>相機打不開時，先拍下立牌再選照片。</p><p class="card"><b>輸入蓋章碼</b>立牌上有一組英文和數字，也可以請人幫忙輸入。</p></div></section>
+<section><h3>還在找小動物的 ${rest.length} 個縣市</h3><ul class="soon">${rest.map(k=>`<li>${k}</li>`).join('')}</ul></section>`},
+county(c){return`<div class="who">${animal(c,cn(c)>0,cg(c)>0)}<div><h2 tabindex="-1" id="vt">${c.short}有 ${c.routes.length} 條路線</h2><p>${mood(c)}</p></div></div>
+<p class="lead">已經蓋了 ${cn(c)} 個章，共 ${ct(c)} 個；拿到 ${cg(c)} 個金章，共 ${c.routes.length} 個。</p><div class="cards">${c.routes.map(card).join('')}</div>`},
+route(r){const g=got(),chk=ls.get('tw-ask-v1',{})||{};
+return`<div class="who" style="align-items:flex-start">${animal(r.C,cn(r.C)>0,full(r))}<div>${r.C.place?`<p class="mut">${r.C.county}${r.C.place}</p>`:r.C.routes.length>1?`<a href="#${r.c}">看${r.C.short}全部路線</a>`:`<p class="mut">${r.C.county}</p>`}<h2 tabindex="-1" id="vt">${r.title}</h2></div></div><p class="lead">${r.lead}</p>
+${r.C.place?`<div class="card coll"><h3>${r.C.short}集章冊</h3><p>${full(r)?`${r.stops.length} 個章都集滿了！`:`${mood(r.C)}已經蓋了 ${n(r)} 個章，還有 ${r.stops.length-n(r)} 個。`}可以分好幾次來，章不會不見。</p>${slots(r,'k')}</div><p class="warn"><b>還沒有請社區的人看過。</b>這是先整理好的初稿，很多設施還不知道。地圖是示意圖，不照實際距離。要出門前，請先打電話問。</p>`:''}
+<dl class="plan"><div><dt>時間</dt><dd>${r.hours}（估計，含休息）</dd></div><div><dt>先避開</dt><dd>${r.closed}</dd></div><div><dt>累了</dt><dd>${r.early}</dd></div><div><dt>下雨</dt><dd>${r.rain}</dd></div></dl>
+<ol class="stops">${r.stops.map((s,i)=>`<li class="card" id="s-${s.id}"><div class="sh">${pic({...s,r})}<div><p class="mut">第 ${i+1} 站・${s.kind}</p><h3>${s.name}</h3><p class="mut">停留${s.stay}（估計）</p></div></div><p style="margin-top:10px">${s.note}</p>
+<dl class="facts">${s.facts.map(f=>`<div><dt>${f[0]}</dt><dd><span class="v">${f[1]}</span><span class="tag s${f[2]}">${ICON[f[2]]}${TAG[f[2]]}</span></dd></div>`).join('')}</dl>
+<div class="ask"><b>出發前問清楚${s.tel?`：${s.tel}`:'（現場看）'}</b>${s.ask.map((q,j)=>`<label for="q-${s.id}-${j}"><input type="checkbox" id="q-${s.id}-${j}" data-ask="${s.id}-${j}" ${chk[s.id+'-'+j]?'checked':''}>${q}</label>`).join('')}</div>
+${g[s.id]?`<div class="inked">${stamp(byId[s.id],g[s.id])}<p><b>蓋好了！</b><br><span class="mut">${day(g[s.id])}</span><br><button class="quiet" id="u-${s.id}" data-undo="${s.id}">拿掉這個章</button></p></div>`:`<div class="act"><button class="go" id="b-${s.id}" data-scan="${s.id}">在這站蓋章</button></div>`}</li>`).join('')}</ol>
+${r.more?`<section><h3>附近還有</h3><div class="more">${r.more.map(([a,b])=>`<p class="card"><b>${a}</b>${b}</p>`).join('')}</div></section>`:''}${r.C.place?`<section><h3>要貼在現場的立牌</h3><p>每一站有自己的 QR code 和蓋章碼。</p><p style="margin-top:8px"><a href="#${r.key}-signs">看${r.C.short}的 ${r.stops.length} 張立牌</a></p></section>`:''}
+<section><h3>怎麼去</h3>${r.move.map(m=>`<p style="margin-top:6px">${m}</p>`).join('')}</section>
+<section><h3>資料來源</h3><p class="mut small">${r.checked||'設施資料取自這些頁面的搜尋摘要，還沒逐頁核對。'}</p><div class="src">${r.src.map(([t,u])=>`<div><a href="${u}">${t}</a></div>`).join('')}</div></section>`},
+passport(){const g=got(),t=S.filter(s=>g[s.id]).length;
+return`<h2 tabindex="-1" id="vt">我的貼紙護照</h2><p class="lead">${t?`已經蓋了 ${t} 個章，還有 ${S.length-t} 個。`:'還沒有章。到現場掃立牌，或先到「立牌」頁試蓋一個。'}</p>
+<div class="bar" role="img" aria-label="${t} / ${S.length} 個章"><i style="width:${t/S.length*100}%"></i></div><p class="mut small" style="margin-top:10px">${MODE[mode]}</p>
+<div class="zoo">${C.map(c=>`<div>${animal(c,cn(c)>0,cg(c)>0)}<b>${c.who}</b><br><span class="mut">${cg(c)?`${cg(c)} 個金章`:cn(c)?'醒著':'睡覺中'}</span></div>`).join('')}</div>
+<div class="book">${R.map(r=>`<div class="card"><h3>${name(r)}</h3>${slots(r,'p')}</div>`).join('')}</div>
+${t?'<section><button class="quiet" id="wipe">清空護照</button></section>':''}`},
+signs(o){return`<h2 tabindex="-1" id="vt">${o?o.C.short+'的立牌':'現場立牌'}</h2><p class="lead">${PAGE_URL?'用另一台手機的相機對準 QR code，就會開啟這個頁面並蓋章。':'用另一台裝置開啟這頁，再用「掃描蓋章」對準 QR code。'}只有一台裝置時，按「試蓋」。</p>
+<div class="warn"><b>貼在哪裡</b><br>QR code 中心離地約 90 到 110 公分，前面留至少 150 公分的平地讓輪椅迴轉，避開反光。這是建議值，請找輪椅使用者實際試掃。</div>
+${o?`<p style="margin-top:14px"><a href="#${o.key}">回${o.C.short}集章</a>　<a href="#signs">看全部立牌</a></p>`:''}${(o?[o]:R).map(r=>`<section><h3>${name(r)}</h3><div class="signs">${r.stops.map(s=>byId[s.id]).map(s=>`<article class="sign"><header style="background:${r.C.color}"><svg viewBox="8 0 84 70" aria-hidden="true" ${INK}>${ART[s.art]}</svg>${s.name}<span>${r.C.place||r.C.county}・第 ${s.i+1} 站</span></header>${qr(s)}<b>${s.code}</b><br><button class="alt" id="t-${s.id}" data-try="${s.id}">${has(s.id)?'蓋好了':'試蓋'}</button></article>`).join('')}</div></section>`).join('')}`}
+};
+const qr=s=>{const q=qrcode(0,'M');q.addData(PAGE_URL?PAGE_URL+'#stamp-'+s.code.toLowerCase():s.code);q.make();const c=q.getModuleCount();let d='';
+for(let y=0;y<c;y++)for(let x=0;x<c;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;
+return`<svg viewBox="0 0 ${c+8} ${c+8}" role="img" aria-label="${s.name}的 QR code" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${c+8}v${c+8}H0z"/><path fill="#000" d="${d}"/></svg>`};
+
+let cur='';
+function route(){const h=location.hash.slice(1);return['map','passport','signs'].includes(h)||C.some(c=>c.place&&h===c.key+'-signs')||R.some(r=>r.key===h)||C.some(c=>c.key===h&&c.routes.length>1)?h:'map'}
+function render(nav){
+  const k=route(),r=R.find(x=>x.key===k),o=R.find(x=>x.key+'-signs'===k),c=!r&&C.find(x=>x.key===k),z=r?r.C:c,pl=[r,o].find(x=>x?.C.place),f=document.activeElement?.id,y=scrollY;
+  $('sea').classList.toggle('route',k!=='map');
+  $('sea').classList.toggle('place',!!pl);$('sea').querySelector('h1').textContent=pl?pl.C.short+'集章':'台灣無障礙集章地圖';
+  pl?drawPlace(pl):drawMap(z);
+  $('count').innerHTML=pl?`蓋了 <b>${n(pl)}</b> / ${pl.stops.length} 個章`:`叫醒了 <b>${C.filter(cn).length}</b> / ${C.length} 隻小動物`;
+  $('view').innerHTML=(r?V.route(r):c?V.county(c):o?V.signs(o):V[k]())+'<p id="toast" role="status" class="msg" style="margin-top:14px"></p>';
+  for(const a of['map','passport','signs'])(z?a==='map':o?a==='signs':k===a)?$('n-'+a).setAttribute('aria-current','page'):$('n-'+a).removeAttribute('aria-current');
+  if(nav){scrollTo(0,0);$('vt').focus({preventScroll:true})}else{if(f&&f!=='vt'&&!$('dlg').open)$(f)?.focus({preventScroll:true});scrollTo(0,y)}
+  cur=k}
+
+/* ---------- 蓋章視窗 ---------- */
+let stream=null,timer=0,dlgState=null;
+const find=t=>{const m=String(t).toUpperCase().match(/(YL|NT|TN|TC|TP|CL)\s*(\d{1,2})[\s\-－]*([A-Z][A-Z0-9]{3})/);if(!m)return null;const c=m[1]+m[2]+'-'+m[3];return S.find(s=>s.code===c)||null};
+const stop=()=>{clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());stream=null};
+function openScan(want,code){
+  stop();const w=byId[want];dlgState={want:want||'',code:code||''};
+  $('dbody').innerHTML=`<div class="dlg"><div class="sh"><h3 id="dt">${w?`在${w.name}蓋章`:'掃描蓋章'}</h3><button class="quiet" id="x">關閉</button></div>
+  <div class="view" id="vw" hidden><video id="vid" playsinline muted aria-label="相機畫面"></video></div>
+  <button class="go" id="cam">開啟相機</button>
+  <label class="alt file" for="pic">選照片或拍照<input type="file" id="pic" accept="image/*"></label>
+  <form id="cf" style="display:grid;gap:6px"><label for="code"><b>或輸入立牌上的蓋章碼</b></label><div class="row"><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例如 TC1-XXXX"><button class="alt">蓋章</button></div></form>
+  <p class="msg" id="dm" role="alert"></p></div>`;
+  $('code').value=code||'';
+  $('x').onclick=()=>$('dlg').close();
+  $('code').oninput=e=>{dlgState.code=e.target.value;snap()};
+  $('cf').onsubmit=e=>{e.preventDefault();const v=$('code').value.trim();if(!v){tell('請先輸入立牌上的蓋章碼。');return}hit(v,'這個碼對不上。請檢查立牌上的字，例如數字 5 和字母 S。')};
+  $('pic').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;tell('正在讀取照片…');
+    try{const t=await fromPhoto(f);t?hit(t,'照片裡的 QR code 不是這張地圖的立牌。'):tell('照片裡找不到 QR code。靠近一點、拍正一點再試，或輸入蓋章碼。')}catch{tell('這張照片打不開。請換一張，或輸入蓋章碼。')}};
+  $('cam').onclick=camera;
+  if(!$('dlg').open)$('dlg').showModal();snap()}
+const tell=t=>{const m=$('dm');if(m)m.textContent=t};
+function hit(text,bad){const s=find(text);if(!s){tell(bad);return false}const w=byId[dlgState?.want];
+  if(w&&w.id!==s.id){success(s,`這是「${s.name}」的立牌，已經幫你蓋在那一站。`);return true}success(s);return true}
+const scale=(w,h,m)=>{const k=Math.min(1,m/Math.max(w,h));return[Math.round(w*k),Math.round(h*k)]};
+const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+function decode(src,w,h,max,inv){[cv.width,cv.height]=scale(w,h,max);cx.drawImage(src,0,0,cv.width,cv.height);const d=cx.getImageData(0,0,cv.width,cv.height);return window.jsQR?.(d.data,d.width,d.height,{inversionAttempts:inv})?.data||''}
+async function fromPhoto(f){const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();for(const m of[900,1500,500]){const t=decode(im,im.naturalWidth,im.naturalHeight,m,'attemptBoth');if(t)return t}return''}finally{URL.revokeObjectURL(u)}}
+async function camera(){
+  if(stream){stop();$('vw').hidden=true;$('cam').textContent='開啟相機';return}
+  if(!navigator.mediaDevices?.getUserMedia){tell('這裡不能用相機。請改用選照片，或輸入蓋章碼。');return}
+  tell('');
+  try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});if(!$('dlg').open||!$('vid')){st.getTracks().forEach(t=>t.stop());return}
+    stream=st;const v=$('vid');v.srcObject=st;$('vw').hidden=false;$('cam').textContent='關閉相機';await v.play();tick()}
+  catch(e){stop();tell(e?.name==='NotFoundError'?'這台裝置沒有相機。請改用選照片，或輸入蓋章碼。':'相機沒有開啟。如果你剛剛按了允許，請再按一次「開啟相機」。也可以選照片或輸入蓋章碼。')}}
+function tick(){const v=$('vid');if(!stream||!v)return;
+  if(v.readyState>=2){const t=decode(v,v.videoWidth,v.videoHeight,640,'dontInvert');if(t&&hit(t,'這個 QR code 不是這張地圖的立牌。'))return}
+  timer=setTimeout(tick,180)}
+function success(s,extra){
+  const r=s.r,c=r.C,slept=!cn(c);stop();dlgState=null;snap();const fresh=add(s.id),done=full(r),next=r.stops.find(x=>!has(x.id)),who=c.who;
+  const fx=fresh?`<div class="fx" aria-hidden="true">${Array.from({length:14},(_,i)=>`<i style="--c:${['#ff7f9c','#ffd54a','#8fdcff','#86d982'][i%4]};--x:${Math.round(190*Math.cos(i*.449))}px;--y:${Math.round(170*Math.sin(i*.449))}px"></i>`).join('')}</div>`:'';
+  $('dbody').innerHTML=`<div class="dlg got">${fx}<h3 id="dt">${fresh?(done?`${c.place?c.short:r.tag+'路線'}集滿了，拿到金章！`:`叮！${s.name}蓋好了`):`${s.name}已經蓋過章`}</h3>
+  <div class="pair"><div class="st">${done&&fresh?medal(r):stamp(s,got()[s.id])}</div><div class="an">${animal(c,1,cg(c)>0)}</div></div><p role="status">${extra?extra+' ':''}${fresh&&slept?`${who}醒來了！`:''}${done?`${r.stops.length} 個章都有了。`:`再 ${r.stops.length-n(r)} 個章，${who}就能戴皇冠。`}</p>
+  <div class="act" style="justify-content:center;margin:0;width:100%">${next?`<button class="go" id="nx">下一站：${next.name}</button>`:'<button class="go" id="nx">看我的護照</button>'}<button class="alt" id="x">關閉</button></div></div>`;
+  $('x').onclick=()=>$('dlg').close();
+  $('nx').onclick=()=>{$('dlg').close();if(next){if(route()===r.key)jump(next.id);else{want=next.id;location.hash=r.key}}else location.hash='passport'};
+  if(!$('dlg').open)$('dlg').showModal();$('nx').focus()}
+let want='';
+const jump=id=>{const e=$('s-'+id);if(e){e.scrollIntoView({block:'start'});e.querySelector('button')?.focus({preventScroll:true})}};
+function confirmLink(s){
+  $('dbody').innerHTML=`<div class="dlg got"><svg style="width:150px" viewBox="8 0 84 70" aria-hidden="true" ${INK}>${ART[s.art]}</svg><h3 id="dt">${has(s.id)?`${s.name}已經蓋過章`:`你到${s.name}了嗎？`}</h3><p class="mut">${s.r.C.place||s.r.C.county}・第 ${s.i+1} 站</p>${has(s.id)?'':'<button class="go" id="yes" style="width:100%;min-height:72px;font-size:1.4rem">蓋章</button>'}<button class="alt" id="x">${has(s.id)?'關閉':'先不要'}</button></div>`;
+  $('x').onclick=()=>$('dlg').close();if($('yes'))$('yes').onclick=()=>success(s);if(!$('dlg').open)$('dlg').showModal()}
+$('dlg').addEventListener('close',()=>{stop();dlgState=null;snap();$('dbody').innerHTML=''});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+
+/* ---------- 事件 ---------- */
+$('scan').onclick=()=>openScan();
+document.addEventListener('click',e=>{const g=e.target.closest?.('[data-go]');if(g){e.preventDefault();jump(g.dataset.go)}});
+$('map').addEventListener('keydown',e=>{const g=e.target.closest('[data-go]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();jump(g.dataset.go)}});
+$('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.scan)openScan(b.dataset.scan);
+  else if(b.dataset.undo)drop(b.dataset.undo);
+  else if(b.dataset.try)success(byId[b.dataset.try]);
+  else if(b.id==='wipe'){if(b.dataset.sure){Object.keys(got()).forEach(drop)}else{b.dataset.sure=1;b.textContent='再按一次，清空全部的章'}}});
+$('view').addEventListener('change',e=>{const k=e.target.dataset.ask;if(!k)return;const c=ls.get('tw-ask-v1',{})||{};e.target.checked?c[k]=1:delete c[k];ls.set('tw-ask-v1',c)});
+const big=v=>{document.documentElement.classList.toggle('big',v);$('size').setAttribute('aria-pressed',v);$('size').textContent=v?'一般字':'大字'};
+$('size').onclick=()=>{const v=!document.documentElement.classList.contains('big');big(v);ls.set('tw-big',v)};
+big(!!ls.get('tw-big',false));
+function onHash(first){const m=location.hash.match(/^#stamp-(.+)/),s=m&&find(m[1]);
+  if(s){history.replaceState(null,'','#'+s.r.key);render(!first);confirmLink(s);return}
+  render(!first);if(want){const w=want;want='';jump(w)}}
+addEventListener('hashchange',()=>onHash(false));
+const hot=window.claude?.hot;
+function snap(){hot?.snapshot?.(()=>({scan:dlgState}))}
+onHash(true);
+const boot=d=>{const s=d?.scan;if(s&&typeof s==='object'&&!$('dlg').open)openScan(byId[s.want]?s.want:'',String(s.code||''))};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+connect();
+}
+</script>
+</body>
+</html>
