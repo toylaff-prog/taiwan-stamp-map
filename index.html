@@ -114,7 +114,7 @@ dialog::backdrop{background:rgb(60 20 50/.6)}
 .app{grid-template-columns:minmax(0,42fr) minmax(0,58fr)}
 .sea,.route.sea{position:sticky;top:0;height:100vh;padding:24px 28px 12px;border-bottom:0;border-right:4px solid var(--o)}
 .map,.route .map{max-height:none;height:auto;flex:1;min-height:0}
-.sea h1,.route.sea h1{font-size:2.5rem}.route .top{align-items:flex-start;margin:-24px -28px 0;padding:24px 28px 12px}.route.sea .count{display:block}
+.sea h1,.route.sea h1{font-size:min(2.5rem,4vw)}.route .top{align-items:flex-start;margin:-24px -28px 0;padding:24px 28px 12px}.route.sea .count{display:block}
 .main{padding:0 40px 60px}
 nav{position:sticky;inset:0 auto auto 0;border:4px solid var(--o);border-top:0;border-radius:0 0 26px 26px;padding:12px 12px 14px;margin-bottom:22px}
 }
@@ -123,7 +123,7 @@ nav{position:sticky;inset:0 auto auto 0;border:4px solid var(--o);border-top:0;b
 <body>
 <div class="app">
 <header class="sea" id="sea">
-  <div class="top"><div><h1>台灣無障礙集章地圖</h1><p class="count" id="count"></p></div>
+  <div class="top"><div><h1>台灣無障礙<wbr>集章地圖</h1><p class="count" id="count"></p></div>
   <button class="size" id="size" aria-pressed="false">大字</button></div>
   <svg class="map" id="map" viewBox="0 0 500 700" role="group" aria-label="台灣縣市地圖。有小動物的縣市有路線，旁邊的清單也能進入。"></svg>
 </header>
@@ -278,7 +278,7 @@ function route(){const h=location.hash.slice(1);return['map','passport','signs']
 function render(nav){
   const k=route(),r=R.find(x=>x.key===k),o=R.find(x=>x.key+'-signs'===k),c=!r&&C.find(x=>x.key===k),z=r?r.C:c,pl=[r,o].find(x=>x?.C.place),f=document.activeElement?.id,y=scrollY;
   $('sea').classList.toggle('route',k!=='map');
-  $('sea').classList.toggle('place',!!pl);$('sea').querySelector('h1').textContent=pl?pl.C.short+'集章':'台灣無障礙集章地圖';
+  $('sea').classList.toggle('place',!!pl);$('sea').querySelector('h1').innerHTML=pl?esc(pl.C.short)+'<wbr>集章':'台灣無障礙<wbr>集章地圖';
   pl?drawPlace(pl):drawMap(z);
   $('count').innerHTML=pl?`蓋了 <b>${n(pl)}</b> / ${pl.stops.length} 個章`:`叫醒了 <b>${C.filter(cn).length}</b> / ${C.length} 隻小動物`;
   $('view').innerHTML=(r?V.route(r):c?V.county(c):o?V.signs(o):V[k]())+'<p id="toast" role="status" class="msg" style="margin-top:14px"></p>';
