@@ -29,6 +29,13 @@ QR code 裡的網址寫在 `index.html` 的 `PAGE_URL`。換網址時要一起�
 - `code` 印在立牌上，印好後不要改。
 - 長流社區地圖上的貼紙位置在 `index.html` 的 `SPOT`。
 
+## 社區故事
+
+長流社區每一站有一段 `story`（在 `data.js`）：`t` 標題、`p` 段落、`d` 日期和事情、`img` 和 `alt` 照片。沒有 `story` 的站不會顯示。`years` 是社區大事記。
+
+- 內容整理自協會臉書粉專的貼文，還沒請社區確認。
+- 照片放在 `img/`，只用沒有拍到臉的。
+
 ## 檔案
 
 | 檔案 | 用途 |
@@ -36,6 +43,7 @@ QR code 裡的網址寫在 `index.html` 的 `PAGE_URL`。換網址時要一起�
 | `index.html` | 網頁和程式 |
 | `data.js` | 路線和地點資料 |
 | `art.js` | 貼紙和動物圖案 |
+| `img/` | 社區故事的照片 |
 | `map.js` | 台灣地圖輪廓 |
 | `qrcode.js`、`jsqr.js` | 產生和讀取 QR code |
 | `LICENSES.txt` | 用到的開源套件授權 |

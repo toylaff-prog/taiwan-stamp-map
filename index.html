@@ -107,6 +107,14 @@ dialog::backdrop{background:rgb(60 20 50/.6)}
 @keyframes thump{from{transform:scale(2) rotate(12deg);opacity:0}to{transform:rotate(-6deg)}}@keyframes hop{50%{transform:translateY(-16px)}}
 .fx i{position:absolute;left:50%;top:44%;width:16px;height:16px;border-radius:50% 50% 50% 0;background:var(--c);animation:fly .9s .25s ease-out both}
 @keyframes fly{from{transform:translate(0,0) scale(.2);opacity:1}to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
+.story{margin-top:14px;border:3px solid var(--o);border-radius:20px;background:light-dark(#e2f8ef,#1e4a4a);overflow:hidden}
+.story summary{cursor:pointer;min-height:56px;padding:10px 46px 10px 16px;position:relative;list-style:none}.story summary::-webkit-details-marker{display:none}
+.story summary span,.gift span{display:block}.story summary b{font-size:1.15rem;line-height:1.35}
+.story summary::after{content:"";position:absolute;right:20px;top:50%;width:11px;height:11px;border:solid var(--ink);border-width:0 4px 4px 0;transform:translateY(-70%) rotate(45deg)}.story[open] summary::after{transform:translateY(-20%) rotate(225deg)}
+.story>div{padding:2px 16px 14px}.story p{margin-top:8px}.story img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;border:3px solid var(--o);margin-top:4px}
+.story .facts div{border-top-color:var(--mut)}.tell{margin-top:12px}
+.gift{width:100%;text-align:left;background:light-dark(#e2f8ef,#1e4a4a);border:3px solid var(--o);border-radius:20px;padding:12px 16px 18px}.gift b{font-size:1.15rem}
+.years{margin-top:12px;border-left:8px dotted var(--btn);padding-left:18px;display:grid;gap:12px}.years b{display:block;font-size:1.3rem;line-height:1.2;color:var(--link)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fx{display:none}.rc:hover{transform:none}}
 @media(min-width:600px){.plan{grid-template-columns:1fr 1fr}.main{padding-inline:28px}.sea{padding-inline:28px}.big1{padding-inline:22px}}
 @media(max-width:599px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div{grid-template-columns:6.4em minmax(0,1fr)}.route .top{margin-inline:-16px;padding-inline:16px}}
@@ -230,6 +238,16 @@ function drawMap(z){
   <g transform="translate(386 556)" stroke="${O}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"><path fill="#6fa8e8" d="M8 44q0-30 36-30 28 0 34 20 8-2 10-14 10 4 8 18-3 18-22 22-14 8-34 6Q8 64 8 44z"/><path fill="#fff" d="M9 50q30 12 60 8-14 9-29 8Q12 64 9 50z"/><circle cx="26" cy="38" r="3" fill="${O}" stroke="none"/><ellipse cx="34" cy="45" rx="4" ry="2.600" fill="#ff8fa6" stroke="none"/><path d="M40 10q-2-10-10-8M42 10q2-10 10-8" fill="none" stroke="#fff"/></g>`}
   <path d="M${POS.taipei[0]+34} ${POS.taipei[1]+6}L388 74" stroke="var(--o)" stroke-width="3.400" stroke-dasharray=".1 7" stroke-linecap="round" pointer-events="none"/>${z?'':C.filter(c=>c.place).map(c=>{const[x,y,w]=POS[c.key];return`<g pointer-events="none"><path d="M${x+w*.55} ${y+4}L268 257" stroke="var(--o)" stroke-width="3.400" stroke-dasharray=".1 7" stroke-linecap="round"/><circle cx="274" cy="259" r="7" fill="#d6335f" stroke="${O}" stroke-width="2.600"/></g><a class="pin" href="#${link(c)}" aria-label="${c.short}集章，已蓋 ${cn(c)} 個章，共 ${ct(c)} 個"><rect class="hit" x="${x-w*.62}" y="${y-w*.75}" width="${w*1.240}" height="${w*1.450}" rx="16" fill="transparent" style="cursor:pointer"/></a>`}).join('')}${zoo}`}
 
+/* ---------- 社區故事 ---------- */
+const canSay='speechSynthesis'in window;let telling='';
+const story=s=>{const b=s.story;return b?`<details class="story" id="st-${s.id}"${openSt.has(s.id)?' open':''}><summary><span class="small">社區故事</span><b>${b.t}</b></summary><div>${b.img?`<img src="${b.img}" alt="${esc(b.alt)}" loading="lazy">`:''}${b.p.map(x=>`<p>${x}</p>`).join('')}${canSay?`<button class="alt tell" id="v-${s.id}" data-tell="${s.id}">${telling===s.id?'停下來':'唸給我聽'}</button>`:''}<dl class="facts">${b.d.map(([a,x])=>`<div><dt>${a}</dt><dd>${x}</dd></div>`).join('')}</dl></div></details>`:''};
+const openSt=new Set();
+const marks=()=>document.querySelectorAll('[data-tell]').forEach(b=>b.textContent=telling===b.dataset.tell?'停下來':'唸給我聽');
+function hush(){telling='';if(canSay)speechSynthesis.cancel();marks()}
+function tellStory(id){if(telling===id){hush();return}hush();const b=byId[id]?.story;if(!b)return;
+  const u=new SpeechSynthesisUtterance([b.t,...b.p].join('。'));u.lang='zh-TW';u.rate=.85;const v=speechSynthesis.getVoices().find(x=>/^zh[-_]TW/i.test(x.lang));if(v)u.voice=v;
+  telling=id;u.onend=u.onerror=()=>{if(telling===id){telling='';marks()}};speechSynthesis.speak(u);marks()}
+
 /* ---------- 各頁 ---------- */
 const dots=r=>`<span class="dots" role="img" aria-label="已蓋 ${n(r)} 個章，共 ${r.stops.length} 個">${r.stops.map(s=>`<span class="dot${has(s.id)?' on':''}">${has(s.id)?stamp(byId[s.id]):''}</span>`).join('')}</span>`;
 const card=r=>`<a class="card rc" href="#${r.key}" id="r-${r.key}">${pic({...r.stops[0],r})}<strong>${r.title}</strong><span class="mut small">${r.hours}（估計）<br>${r.closed}</span>${dots(r)}</a>`;
@@ -252,11 +270,11 @@ route(r){const g=got(),chk=ls.get('tw-ask-v1',{})||{};
 return`<div class="who" style="align-items:flex-start">${animal(r.C,cn(r.C)>0,full(r))}<div>${r.C.place?`<p class="mut">${r.C.county}${r.C.place}</p>`:r.C.routes.length>1?`<a href="#${r.c}">看${r.C.short}全部路線</a>`:`<p class="mut">${r.C.county}</p>`}<h2 tabindex="-1" id="vt">${r.title}</h2></div></div><p class="lead">${r.lead}</p>
 ${r.C.place?`<div class="card coll"><h3>${r.C.short}集章冊</h3><p>${full(r)?`${r.stops.length} 個章都集滿了！`:`${mood(r.C)}已經蓋了 ${n(r)} 個章，還有 ${r.stops.length-n(r)} 個。`}可以分好幾次來，章不會不見。</p>${slots(r,'k')}</div><p class="warn"><b>還沒有請社區的人看過。</b>這是先整理好的初稿，很多設施還不知道。地圖是示意圖，不照實際距離。要出門前，請先打電話問。</p>`:''}
 <dl class="plan"><div><dt>時間</dt><dd>${r.hours}（估計，含休息）</dd></div><div><dt>先避開</dt><dd>${r.closed}</dd></div><div><dt>累了</dt><dd>${r.early}</dd></div><div><dt>下雨</dt><dd>${r.rain}</dd></div></dl>
-<ol class="stops">${r.stops.map((s,i)=>`<li class="card" id="s-${s.id}"><div class="sh">${pic({...s,r})}<div><p class="mut">第 ${i+1} 站・${s.kind}</p><h3>${s.name}</h3><p class="mut">停留${s.stay}（估計）</p></div></div><p style="margin-top:10px">${s.note}</p>
+<ol class="stops">${r.stops.map((s,i)=>`<li class="card" id="s-${s.id}"><div class="sh">${pic({...s,r})}<div><p class="mut">第 ${i+1} 站・${s.kind}</p><h3>${s.name}</h3><p class="mut">停留${s.stay}（估計）</p></div></div><p style="margin-top:10px">${s.note}</p>${story(s)}
 <dl class="facts">${s.facts.map(f=>`<div><dt>${f[0]}</dt><dd><span class="v">${f[1]}</span><span class="tag s${f[2]}">${ICON[f[2]]}${TAG[f[2]]}</span></dd></div>`).join('')}</dl>
 <div class="ask"><b>出發前問清楚${s.tel?`：${s.tel}`:'（現場看）'}</b>${s.ask.map((q,j)=>`<label for="q-${s.id}-${j}"><input type="checkbox" id="q-${s.id}-${j}" data-ask="${s.id}-${j}" ${chk[s.id+'-'+j]?'checked':''}>${q}</label>`).join('')}</div>
 ${g[s.id]?`<div class="inked">${stamp(byId[s.id],g[s.id])}<p><b>蓋好了！</b><br><span class="mut">${day(g[s.id])}</span><br><button class="quiet" id="u-${s.id}" data-undo="${s.id}">拿掉這個章</button></p></div>`:`<div class="act"><button class="go" id="b-${s.id}" data-scan="${s.id}">在這站蓋章</button></div>`}</li>`).join('')}</ol>
-${r.more?`<section><h3>附近還有</h3><div class="more">${r.more.map(([a,b])=>`<p class="card"><b>${a}</b>${b}</p>`).join('')}</div></section>`:''}${r.C.place?`<section><h3>要貼在現場的立牌</h3><p>每一站有自己的 QR code 和蓋章碼。</p><p style="margin-top:8px"><a href="#${r.key}-signs">看${r.C.short}的 ${r.stops.length} 張立牌</a></p></section>`:''}
+${r.years?`<section><h3>${r.C.short}大事記</h3><ol class="years">${r.years.map(([a,x])=>`<li><b>${a}</b><span>${x}</span></li>`).join('')}</ol></section>`:''}${r.more?`<section><h3>附近還有</h3><div class="more">${r.more.map(([a,b])=>`<p class="card"><b>${a}</b>${b}</p>`).join('')}</div></section>`:''}${r.C.place?`<section><h3>要貼在現場的立牌</h3><p>每一站有自己的 QR code 和蓋章碼。</p><p style="margin-top:8px"><a href="#${r.key}-signs">看${r.C.short}的 ${r.stops.length} 張立牌</a></p></section>`:''}
 <section><h3>怎麼去</h3>${r.move.map(m=>`<p style="margin-top:6px">${m}</p>`).join('')}</section>
 <section><h3>資料來源</h3><p class="mut small">${r.checked||'設施資料取自這些頁面的搜尋摘要，還沒逐頁核對。'}</p><div class="src">${r.src.map(([t,u])=>`<div><a href="${u}">${t}</a></div>`).join('')}</div></section>`},
 passport(){const g=got(),t=S.filter(s=>g[s.id]).length;
@@ -327,7 +345,7 @@ function success(s,extra){
   const r=s.r,c=r.C,slept=!cn(c);stop();dlgState=null;snap();const fresh=add(s.id),done=full(r),next=r.stops.find(x=>!has(x.id)),who=c.who;
   const fx=fresh?`<div class="fx" aria-hidden="true">${Array.from({length:14},(_,i)=>`<i style="--c:${['#ff7f9c','#ffd54a','#8fdcff','#86d982'][i%4]};--x:${Math.round(190*Math.cos(i*.449))}px;--y:${Math.round(170*Math.sin(i*.449))}px"></i>`).join('')}</div>`:'';
   $('dbody').innerHTML=`<div class="dlg got">${fx}<h3 id="dt">${fresh?(done?`${c.place?c.short:r.tag+'路線'}集滿了，拿到金章！`:`叮！${s.name}蓋好了`):`${s.name}已經蓋過章`}</h3>
-  <div class="pair"><div class="st">${done&&fresh?medal(r):stamp(s,got()[s.id])}</div><div class="an">${animal(c,1,cg(c)>0)}</div></div><p role="status">${extra?extra+' ':''}${fresh&&slept?`${who}醒來了！`:''}${done?`${r.stops.length} 個章都有了。`:`再 ${r.stops.length-n(r)} 個章，${who}就能戴皇冠。`}</p>
+  <div class="pair"><div class="st">${done&&fresh?medal(r):stamp(s,got()[s.id])}</div><div class="an">${animal(c,1,cg(c)>0)}</div></div><p role="status">${extra?extra+' ':''}${fresh&&slept?`${who}醒來了！`:''}${done?`${r.stops.length} 個章都有了。`:`再 ${r.stops.length-n(r)} 個章，${who}就能戴皇冠。`}</p>${s.story?`<div class="gift"><span class="small">聽一個社區故事</span><b>${s.story.t}</b><p>${s.story.p[0]}</p>${canSay?`<button class="alt tell" data-tell="${s.id}">唸給我聽</button>`:''}</div>`:''}
   <div class="act" style="justify-content:center;margin:0;width:100%">${next?`<button class="go" id="nx">下一站：${next.name}</button>`:'<button class="go" id="nx">看我的護照</button>'}<button class="alt" id="x">關閉</button></div></div>`;
   $('x').onclick=()=>$('dlg').close();
   $('nx').onclick=()=>{$('dlg').close();if(next){if(route()===r.key)jump(next.id);else{want=next.id;location.hash=r.key}}else location.hash='passport'};
@@ -337,18 +355,19 @@ const jump=id=>{const e=$('s-'+id);if(e){e.scrollIntoView({block:'start'});e.que
 function confirmLink(s){
   $('dbody').innerHTML=`<div class="dlg got"><svg style="width:150px" viewBox="8 0 84 70" aria-hidden="true" ${INK}>${ART[s.art]}</svg><h3 id="dt">${has(s.id)?`${s.name}已經蓋過章`:`你到${s.name}了嗎？`}</h3><p class="mut">${s.r.C.place||s.r.C.county}・第 ${s.i+1} 站</p>${has(s.id)?'':'<button class="go" id="yes" style="width:100%;min-height:72px;font-size:1.4rem">蓋章</button>'}<button class="alt" id="x">${has(s.id)?'關閉':'先不要'}</button></div>`;
   $('x').onclick=()=>$('dlg').close();if($('yes'))$('yes').onclick=()=>success(s);if(!$('dlg').open)$('dlg').showModal()}
-$('dlg').addEventListener('close',()=>{stop();dlgState=null;snap();$('dbody').innerHTML=''});
+$('dlg').addEventListener('close',()=>{stop();hush();dlgState=null;snap();$('dbody').innerHTML=''});
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 
 /* ---------- 事件 ---------- */
 $('scan').onclick=()=>openScan();
-document.addEventListener('click',e=>{const g=e.target.closest?.('[data-go]');if(g){e.preventDefault();jump(g.dataset.go)}});
+document.addEventListener('click',e=>{const v=e.target.closest?.('[data-tell]');if(v){tellStory(v.dataset.tell);return}const g=e.target.closest?.('[data-go]');if(g){e.preventDefault();jump(g.dataset.go)}});
 $('map').addEventListener('keydown',e=>{const g=e.target.closest('[data-go]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();jump(g.dataset.go)}});
 $('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.scan)openScan(b.dataset.scan);
   else if(b.dataset.undo)drop(b.dataset.undo);
   else if(b.dataset.try)success(byId[b.dataset.try]);
   else if(b.id==='wipe'){if(b.dataset.sure){Object.keys(got()).forEach(drop)}else{b.dataset.sure=1;b.textContent='再按一次，清空全部的章'}}});
+$('view').addEventListener('toggle',e=>{const d=e.target;if(d.classList?.contains('story'))openSt[d.open?'add':'delete'](d.id.slice(3))},true);
 $('view').addEventListener('change',e=>{const k=e.target.dataset.ask;if(!k)return;const c=ls.get('tw-ask-v1',{})||{};e.target.checked?c[k]=1:delete c[k];ls.set('tw-ask-v1',c)});
 const big=v=>{document.documentElement.classList.toggle('big',v);$('size').setAttribute('aria-pressed',v);$('size').textContent=v?'一般字':'大字'};
 $('size').onclick=()=>{const v=!document.documentElement.classList.contains('big');big(v);ls.set('tw-big',v)};
@@ -356,7 +375,7 @@ big(!!ls.get('tw-big',false));
 function onHash(first){const m=location.hash.match(/^#stamp-(.+)/),s=m&&find(m[1]);
   if(s){history.replaceState(null,'','#'+s.r.key);render(!first);confirmLink(s);return}
   render(!first);if(want){const w=want;want='';jump(w)}}
-addEventListener('hashchange',()=>onHash(false));
+addEventListener('hashchange',()=>{hush();onHash(false)});addEventListener('pagehide',hush);
 const hot=window.claude?.hot;
 function snap(){hot?.snapshot?.(()=>({scan:dlgState}))}
 onHash(true);
