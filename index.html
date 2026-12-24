@@ -141,7 +141,7 @@ nav{position:sticky;inset:0 auto auto 0;border:4px solid var(--o);border-top:0;b
 <script src="jsqr.js" defer></script>
 <script>
 {
-const PAGE_URL='https://claude.ai/artifact/6oSDQSdyeqLiPx7CHvpTj4';// QR code 內的網址；換網址時改這裡
+const PAGE_URL='https://toylaff-prog.github.io/taiwan-stamp-map/';// QR code 內的網址；換網址時改這裡
 const C=window.TW_COUNTIES,R=window.TW_ROUTES,M=window.TW_MAP,$=i=>document.getElementById(i);
 for(const c of C)c.routes=R.filter(r=>r.c===c.key);for(const r of R)r.C=C.find(c=>c.key===r.c);
 const Q=C.filter(c=>!c.place),name=r=>r.C.place?r.C.short:`${r.C.short}・${r.tag}路線`;
